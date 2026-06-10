@@ -1,0 +1,62 @@
+services:
+  callerz:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      CALLERZ_PUBLIC_URL: ${CALLERZ_PUBLIC_URL:-http://localhost:8080}
+      CALLERZ_JWT_SECRET: ${CALLERZ_JWT_SECRET:-change-me-in-production}
+      CALLERZ_STUN_URLS: ${CALLERZ_STUN_URLS:-stun:stun.l.google.com:19302}
+      CALLERZ_TURN_URL: ${CALLERZ_TURN_URL:-turn:coturn:3478}
+      CALLERZ_TURN_USERNAME: ${CALLERZ_TURN_USERNAME:-callerz}
+      CALLERZ_TURN_PASSWORD: ${CALLERZ_TURN_PASSWORD:-callerz-turn-secret}
+      CALLERZ_STATIC_DIR: /app/static
+    volumes:
+      - callerz_data:/app/data
+      - ./frontend/build:/app/static:ro
+    depends_on:
+      coturn:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - callerz
+
+  coturn:
+    image: coturn/coturn:4.6.2
+    ports:
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+      - "5349:5349/tcp"
+    volumes:
+      - ./deploy/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    restart: unless-stopped
+    networks:
+      - callerz
+
+  # Optional: reverse proxy with auto HTTPS
+  caddy:
+    image: caddy:2.8-alpine
+    profiles: ["production"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - callerz
+    restart: unless-stopped
+    networks:
+      - callerz
+
+volumes:
+  callerz_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  callerz:
+    driver: bridge

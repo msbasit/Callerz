@@ -1,0 +1,19 @@
+# Production overlay — use with:
+# docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile production up -d
+
+services:
+  callerz:
+    environment:
+      CALLERZ_ENV: production
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 512M
+
+  coturn:
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 256M

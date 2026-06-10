@@ -1,0 +1,16 @@
+{
+  "name": "Callerz",
+  "short_name": "Callerz",
+  "description": "Self-hosted video calls and chat",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

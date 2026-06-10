@@ -1,0 +1,24 @@
+# Replace example.com with your domain
+# Caddy obtains Let's Encrypt certs automatically
+
+example.com {
+    encode gzip zstd
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+
+    # WebSocket
+    @websocket path /ws
+    reverse_proxy @websocket callerz:8080
+
+    reverse_proxy callerz:8080
+}
+
+# For Cloudflare Tunnel or Tailscale — HTTP only behind tunnel:
+# :80 {
+#     reverse_proxy callerz:8080
+# }
